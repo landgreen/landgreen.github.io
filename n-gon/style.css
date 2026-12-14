@@ -398,8 +398,8 @@ summary {
 
 .choose-grid-no-images {
     border-radius: 0;
-    border: 7px solid var(--le-ink);
-    gap: 7px;
+    border: 8px solid var(--le-ink);
+    gap: 8px;
     background-color: var(--le-ink);
     position: absolute;
     top: 50%;
@@ -423,7 +423,7 @@ summary {
 
 
 .choose-grid-no-images:has(.difficulty-options-grid) {
-    border-width: 6px; /* inner difficulty tiles keep their own 1px border, totaling 7px */
+    border-width: 7px; /* inner difficulty tiles keep their own 1px border, totaling 8px */
 }
 
 #choose-grid:not(:has(.training-picker))::-webkit-scrollbar {
@@ -984,7 +984,7 @@ body:not(.sideways-descriptions) .experiment-grid-module[id^="tech-"] {
 }
 
 .choose-grid-no-images > .card-background + .stopping-reward {
-    margin-top: -7px; /* cancel the grid gap between the choice and its reward */
+    margin-top: -8px; /* cancel the grid gap between the choice and its reward */
     border-left: none;
     border-right: none;
     border-bottom: none;
@@ -1095,7 +1095,7 @@ body:not(.sideways-descriptions) .experiment-grid-module[id^="tech-"] {
 
 .research-cancel {
     display: flex;
-    gap: 7px;
+    gap: 8px;
     line-height: 160%;
     /* background-color: var(--card-color); */
     font-size: 1em;
