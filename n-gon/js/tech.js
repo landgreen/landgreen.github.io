@@ -2134,7 +2134,7 @@ const tech = {
         name: "inverse",
         descriptionFunction() {
             let text = `when <span class="color-paused" data-help="pause">PAUSED</span> get a slider that balances<br>`
-            if (!this.isLost && !build.isExperimentSelection) {
+            if (!this.isLost && !build.isExperimentSelection && this.count > 0) {
                 text += `<input class="tech-slider" type="range" min="0.5" max="3" step="0.1" value="${tech.inverseFireRate}" oninput="tech.inputHTML.inverse(this)" onchange="build.generatePauseLeft()">`
             }
             text += `<em>(<span class="ammo-label">${(1 / tech.inverseFireRate).toFixed(2)}</span>x max <strong class='energy' data-help='energy'>energy</strong>)</em>
@@ -2175,7 +2175,7 @@ const tech = {
         // },
         descriptionFunction() {
             let text = `when <span class="color-paused" data-help="pause">PAUSED</span> get a slider that balances<br>`
-            if (!this.isLost && !build.isExperimentSelection) {
+            if (!this.isLost && !build.isExperimentSelection && this.count > 0) {
                 text += `<input class="tech-slider" type="range" name="proportionality" min="0.5" max="3" step="0.1" value="${tech.proportionality}" oninput="tech.inputHTML.proportionality(this)" onchange="build.generatePauseLeft()">`
             }
             text += `<em>(<span class="prop-damage">${tech.proportionality.toFixed(1)}</span>x <strong class='color-d' data-help='damage'>damage</strong>)</em>
@@ -3447,7 +3447,7 @@ const tech = {
         name: "prototypes",
         descriptionFunction() {
             let menu = ''
-            if (!this.isLost) {
+            if (!this.isLost && ((this.count > 0 && !simulation.isChoosing) || build.isExperimentSelection)) { //swapping reorders tech.tech, which would change what an open choice gives
                 let mode = 9
                 if (tech.isFoamBotUpgrade) {
                     mode = 1
@@ -5462,7 +5462,7 @@ const tech = {
         descriptionFunction() {
             let menu = ''
             // if (this.count > 0 && !build.isExperimentSelection) {
-            if (!this.isLost) {
+            if (!this.isLost && (this.count > 0 || build.isExperimentSelection)) {
                 const isSel = (val) => (val == m.fieldMode ? 'selected' : '');
                 menu = `
         <select name="field-theory" id="field-theory" onchange="tech.inputHTML.fieldTheory(this.value)" style="float: right;">
@@ -7229,7 +7229,7 @@ const tech = {
 
             let menu = ''
             // if (this.count > 0 && !build.isExperimentSelection) {
-            if (!this.isLost) {
+            if (!this.isLost && (this.count > 0 || build.isExperimentSelection)) {
                 menu = `<select name="field-theory" id="field-theory" onchange="tech.inputHTML.zeitgeist(this.value)" style="float: right;"><option value="null">none</option>`
                 for (let i = 0; i < tech.tech.length; i++) {
                     if (tech.tech[i].count && !tech.tech[i].isInstant) {
@@ -7995,7 +7995,7 @@ const tech = {
         name: "shotgun shell",
         descriptionFunction() {
             let menu = ''
-            if (!this.isLost) {
+            if (!this.isLost && ((this.count > 0 && !simulation.isChoosing) || build.isExperimentSelection)) { //swapping reorders tech.tech, which would change what an open choice gives
                 let mode = 9
                 if (tech.isNeedles) {
                     mode = 0
@@ -8055,7 +8055,7 @@ const tech = {
         name: "rifling",
         descriptionFunction() {
             let text = `when <span class="color-paused" data-help="pause">PAUSED</span> get a slider that balances <strong>shotgun</strong><br>`
-            if (!this.isLost && !build.isExperimentSelection) {
+            if (!this.isLost && !build.isExperimentSelection && this.count > 0) {
                 text += `<input class="tech-slider" type="range" min="0.5" max="1.5" step="0.1" value="${tech.rifling.toFixed(1)}" oninput="tech.inputHTML.rifling(this)" onchange="build.generatePauseLeft()">`
             }
             text += `<em style ="float: left;">(<span class="rifling-label-1">${tech.rifling.toFixed(1)}</span>x bullets)</em>
@@ -10199,7 +10199,7 @@ const tech = {
         name: "nanoparticles",
         descriptionFunction() {
             let menu = ''
-            if (!this.isLost) {
+            if (!this.isLost && (this.count > 0 || build.isExperimentSelection)) {
                 const isSel = (val) => (val === tech.nanoparticles ? 'selected' : '');
                 menu = `
         <select name="nanoparticles" id="nanoparticles" onchange="tech.inputHTML.nanoparticles(this.value)" style="float: right;">

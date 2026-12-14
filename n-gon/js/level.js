@@ -778,7 +778,7 @@ const level = {
         document.getElementById("choose-grid").classList.remove('choose-grid')
         document.getElementById("choose-grid").style.gridTemplateColumns = "auto"//"450px"
         let text = `<div class="constraint-module metallic-sparkle">${level.constraintDescription1}</div>`
-        text += `<div class="choose-grid-module" id = "choose-unPause" style="font-size: 1em;text-align: center;padding: 13px;border-radius:5px;">continue</div>`
+        text += `<div class="choose-grid-module" id = "choose-unPause" style="font-size: 1em;text-align: center;padding: 13px;">continue</div>`
 
         document.getElementById("choose-grid").innerHTML = text
         //show level info

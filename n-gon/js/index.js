@@ -255,6 +255,17 @@ const settings = (() => {
             build.setFpsCap(cap)
             logAssignment("fpsCap", cap === "max" ? null : Number(cap))
         },
+        get isRoundedCorners() {
+            return !!localSettings.isRoundedCorners
+        },
+        set isRoundedCorners(value) {
+            const next = Boolean(value)
+            localSettings.isRoundedCorners = next
+            if (localSettings.isAllowed) localStorage.setItem("localSettings", JSON.stringify(localSettings))
+            build.setSettingToggle("rounded-corners", next)
+            build.applyRoundedCorners(next)
+            logAssignment("isRoundedCorners", next)
+        },
         get uiHue() {
             return build.normalizeUiHue(localSettings.uiHue)
         },
@@ -358,6 +369,9 @@ const build = {
         levelEditor.colors.guide = `oklch(53.5% ${(0.0776 * chroma).toFixed(4)} ${hue} / 0.6)`
         levelEditor.colors.grid = `oklch(48.5% ${(0.1025 * chroma).toFixed(4)} ${hue} / 0.1)`
         levelEditor.colors.axis = `oklch(53.5% ${(0.0776 * chroma).toFixed(4)} ${hue} / 0.45)`
+    },
+    applyRoundedCorners(isRounded = localSettings?.isRoundedCorners) {
+        document.documentElement.classList.toggle("rounded-corners", Boolean(isRounded))
     },
     applyUiTheme(hue = localSettings?.uiHue, chroma = localSettings?.uiChroma) {
         const h = build.normalizeUiHue(hue)
@@ -546,6 +560,7 @@ const build = {
                     return `<button type="button" class="le-code-opt${isOn ? " is-on" : ""}" data-fps="${value}" onclick="settings.fpsCap = ${text}; if (event.detail) this.blur()" aria-pressed="${isOn}"${value === "max" ? ' title="no fps cap"' : ""}>${text}</button>`
                 }).join("")}</span><span class="color-symbol">],</span></div>
                 ${saveGame.exportHTML()}
+                ${build.settingToggleHTML("rounded-corners", "isRoundedCorners", "use rounded corners on menus, buttons, and power ups", localSettings.isRoundedCorners, "settings.isRoundedCorners = !settings.isRoundedCorners")}
                 ${build.uiThemeHTML()}
             <span class="color-symbol">}</span></div>
         </div>
@@ -601,8 +616,6 @@ ${b.guns[b.inventory[i]].descriptionFunction()}</div> </div>`
     <button type="button" data-pause-sort="PAUSE" class="experiment-sort-btn" data-help="pause"><span class="color-paused">PAUSE</span></button>
     <button type="button" data-pause-sort="guntech" class="experiment-sort-btn">${powerUps.orb.gunTech()}</button>
     <button type="button" data-pause-sort="fieldtech" class="experiment-sort-btn">${powerUps.orb.fieldTech()}</button>
-    <button type="button" data-pause-sort="damage" class="experiment-sort-btn"><strong class="color-d" data-help="damage">dmg</strong></button>
-    <button type="button" data-pause-sort="damage taken" class="experiment-sort-btn"><strong data-help="defense" style="font-weight: 100;">dmg taken</strong></button>
     <input type="search" id="pause-sort-input" placeholder="find" spellcheck="false" autocomplete="off" />
 </div>`
         const canEject = (tech.isPauseEjectTech || simulation.testing) && !simulation.isChoosing && m.immuneCycle < m.cycle
@@ -1841,6 +1854,10 @@ if (localSettings.isAllowed && !localSettings.isEmpty) {
     if (localSettings.isAutoFullscreen === undefined) localSettings.isAutoFullscreen = false
     build.setSettingToggle("auto-fullscreen", localSettings.isAutoFullscreen)
 
+    if (localSettings.isRoundedCorners === undefined) localSettings.isRoundedCorners = true
+    build.setSettingToggle("rounded-corners", localSettings.isRoundedCorners)
+    build.applyRoundedCorners(localSettings.isRoundedCorners)
+
     if (localSettings.uiHue === undefined) localSettings.uiHue = build.defaultUiHue
     if (localSettings.uiChroma === undefined) localSettings.uiChroma = build.defaultUiChroma
     build.applyUiTheme()
@@ -1908,6 +1925,7 @@ if (localSettings.isAllowed && !localSettings.isEmpty) {
         showDmgNumbers: true,
         isLineOfSight: false,
         isAutoFullscreen: false,
+        isRoundedCorners: true,
         uiHue: build.defaultUiHue,
         uiChroma: build.defaultUiChroma,
         musicService: "youtube",
@@ -1922,6 +1940,8 @@ if (localSettings.isAllowed && !localSettings.isEmpty) {
     build.setSettingToggle("show-num", localSettings.showDmgNumbers)
     build.setSettingToggle("line-of-sight", localSettings.isLineOfSight)
     build.setSettingToggle("auto-fullscreen", localSettings.isAutoFullscreen)
+    build.setSettingToggle("rounded-corners", localSettings.isRoundedCorners)
+    build.applyRoundedCorners(localSettings.isRoundedCorners)
     build.applyUiTheme()
 }
 simulation.difficultyOptions = localSettings.difficultyOptions ? powerUps.difficulty.normalize(localSettings.difficultyOptions) : powerUps.difficulty.fromLegacy(localSettings.difficultyMode);
