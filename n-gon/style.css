@@ -398,8 +398,8 @@ summary {
 
 .choose-grid-no-images {
     border-radius: 0;
-    border: 8px solid var(--le-ink);
-    gap: 8px;
+    border: var(--choose-gap, 7px) solid var(--le-ink);
+    gap: var(--choose-gap, 7px);
     background-color: var(--le-ink);
     position: absolute;
     top: 50%;
@@ -423,7 +423,7 @@ summary {
 
 
 .choose-grid-no-images:has(.difficulty-options-grid) {
-    border-width: 7px; /* inner difficulty tiles keep their own 1px border, totaling 8px */
+    border-width: calc(var(--choose-gap, 7px) - 1px); /* inner difficulty tiles keep their own 1px border */
 }
 
 #choose-grid:not(:has(.training-picker))::-webkit-scrollbar {
@@ -984,7 +984,7 @@ body:not(.sideways-descriptions) .experiment-grid-module[id^="tech-"] {
 }
 
 .choose-grid-no-images > .card-background + .stopping-reward {
-    margin-top: -8px; /* cancel the grid gap between the choice and its reward */
+    margin-top: calc(-1 * var(--choose-gap, 7px)); /* cancel the grid gap between the choice and its reward */
     border-left: none;
     border-right: none;
     border-bottom: none;
@@ -1095,7 +1095,7 @@ body:not(.sideways-descriptions) .experiment-grid-module[id^="tech-"] {
 
 .research-cancel {
     display: flex;
-    gap: 8px;
+    gap: var(--choose-gap, 7px);
     line-height: 160%;
     /* background-color: var(--card-color); */
     font-size: 1em;
@@ -5812,6 +5812,10 @@ button.le-history-line:hover {
 }
 
 /* optional rounded corners, toggled by settings.isRoundedCorners */
+:root.rounded-corners {
+    --choose-gap: 8px;
+}
+
 :root.rounded-corners .SVG-button-splash {
     border-radius: 6px;
 }
