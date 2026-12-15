@@ -4,6 +4,7 @@ bug fixes
   experiment menu divider beside the search bar matches the other lines
   power up choice menu borders and gaps around research and cancel match the cards
   tech sliders and menus for when you're paused no longer work in choices before you own them
+  in-game console text is back to its previous size and scales down on smaller screens
 
 
 

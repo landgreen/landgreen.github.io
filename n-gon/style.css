@@ -2241,7 +2241,7 @@ body:not(.sideways-descriptions) .experiment-grid-module[id^="tech-"] {
     background-color: rgba(255, 255, 255, 0.5);
     pointer-events: none;
     user-select: none;
-    font-size: 1.2em;
+    font-size: clamp(12px, 1.1vw, 16px);
     font-family: var(--font-mono);
     overflow-wrap: anywhere;
 }

@@ -620,7 +620,7 @@ const level = {
                 const amount = Math.ceil(balance * percent / (100 * phaseDivisor))
                 powerUps.spawnDelay(type, amount, 4)
                 const label = type === "qubit" ? "qubits" : `<span class='color-${type === "research" ? "r" : "coupling"}'>${type}</span>`
-                simulation.inGameConsole(`${(percent / phaseDivisor).toFixed(0)}<span class='color-symbol'>%</span> <span class='color-m'>interest</span> on ${label} <span class='color-symbol'>=</span> ${amount > 20 ? amount + powerUps.orb[type](1) : powerUps.orb[type](amount)}`)
+                simulation.inGameConsole(`${(percent / phaseDivisor).toFixed(0)}<span class='color-symbol'>%</span> <span class='color-m'>interest</span> on ${label} <span class='color-symbol'>=</span> ${amount}`)
             }
         }
         if (tech.interestRateGuns && b.inventory.length) {
@@ -635,7 +635,7 @@ const level = {
                 //     actual code that determines ammo you get from ammo power ups        name.ammo += Math.ceil(2 * (Math.random() + Math.random()) * name.ammoPack * couplingExtraAmmo)
                 a *= rate / b.inventory.length / 2
                 a = Math.ceil(a)
-                simulation.inGameConsole(`${(rate * 100).toFixed(0)}<span class='color-symbol'>%</span> <span class='color-m'>interest</span> on <span class='color-ammo'>ammo</span> <span class='color-symbol'>=</span> ${powerUps.orb.ammo(1)}`)
+                simulation.inGameConsole(`${(rate * 100).toFixed(0)}<span class='color-symbol'>%</span> <span class='color-m'>interest</span> on <span class='color-ammo'>ammo</span> <span class='color-symbol'>=</span> ${a}`)
                 powerUps.spawnDelay("ammo", a, 4);
             }
         }

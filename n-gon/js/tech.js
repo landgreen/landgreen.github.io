@@ -1602,7 +1602,7 @@ const tech = {
         effect() {
             if (typeof seedRng !== "undefined" || this.gun === undefined || b.guns[this.gun].ammoPack === Infinity) this.chooseGun()
 
-            simulation.inGameConsole(`${b.guns[this.gun].ammoPack} → ${2 * b.guns[this.gun].ammoPack} average <strong class='color-ammo'>ammo</strong> per ${powerUps.orb.ammo(1)} for <strong class='color-g'>${b.guns[this.gun].name}</strong>`)
+            simulation.inGameConsole(`${b.guns[this.gun].ammoPack} → ${2 * b.guns[this.gun].ammoPack} average <strong class='color-ammo'>ammo</strong> per power up for <strong class='color-g'>${b.guns[this.gun].name}</strong>`)
             this.onAmmoPackReset()
             // simulation.inGameConsole(`${(tech.interestRate * 100).toFixed(0)}<span class='color-symbol'>%</span> <span class='color-m'>interest</span> on <span class='color-h' data-help='health'>health</span> <span class='color-symbol'>=</span> ${h > 20 ? h + powerUps.orb.heal(1) : powerUps.orb.heal(h)}`)
 
@@ -1640,7 +1640,7 @@ const tech = {
             for (let i = 0; i < options.length; i++) {
                 const index = options[i]
                 const scale = (i < options.length / 2) ? 4 : 0.25
-                simulation.inGameConsole(`${(b.guns[index].ammoPack).toFixed(1)} <span ${scale < 1 ? 'style="color: #f00;"' : ''}>→</span> ${(b.guns[index].ammoPack * scale).toFixed(1)} average <strong class='color-ammo'>ammo</strong> per ${powerUps.orb.ammo(1)} for <strong class='color-g'>${b.guns[index].name}</strong>`, Infinity)
+                simulation.inGameConsole(`${(b.guns[index].ammoPack).toFixed(1)} <span ${scale < 1 ? 'style="color: #f00;"' : ''}>→</span> ${(b.guns[index].ammoPack * scale).toFixed(1)} average <strong class='color-ammo'>ammo</strong> per power up for <strong class='color-g'>${b.guns[index].name}</strong>`, Infinity)
                 b.guns[index].ammoPack *= scale
             }
         },
@@ -6216,7 +6216,7 @@ const tech = {
             const pick1 = this.list[Math.floor(this.list.length * Math.random())]
             this.list = this.list.filter(item => item !== pick1)
             tech.mergedList.push(pick1)
-            simulation.inGameConsole(`${powerUps.orb[pick1](1)} merged into ${powerUps.orb.Casimir(1)} <em>//from Lie group</em>`);
+            simulation.inGameConsole(`<strong>${pick1}</strong> merged into <strong class='energy'>Casimir</strong> <em>//from Lie group</em>`);
             // console.log(tech.mergedList, this.list, pick1)
         },
         remove() {
