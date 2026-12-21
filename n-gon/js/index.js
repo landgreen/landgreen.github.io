@@ -296,12 +296,27 @@ const settings = (() => {
             build.applyUiTheme(localSettings.uiHue, next)
             logAssignment("uiChroma", next)
         },
-        resetUiColor() {
+        uiReset() {
             localSettings.uiHue = build.defaultUiHue
             localSettings.uiChroma = build.defaultUiChroma
             if (localSettings.isAllowed) localStorage.setItem("localSettings", JSON.stringify(localSettings))
             build.applyUiTheme(build.defaultUiHue, build.defaultUiChroma)
-            logCall("resetUiColor")
+            logCall("uiReset")
+        },
+        console() {
+            const wrap = document.getElementById("splash-console-wrap")
+            if (!wrap) return false
+            const isOpen = wrap.hidden
+            wrap.hidden = !isOpen
+            const btn = document.getElementById("splash-console-toggle")
+            if (btn) btn.setAttribute("aria-expanded", String(isOpen))
+            logCall("console")
+            if (isOpen) {
+                consoleMirror.renderSplashLog()
+                const input = document.getElementById("splash-console-input")
+                if (input) input.focus()
+            }
+            return isOpen
         },
         get seed() {
             return seedRng.getSelectedSeed()
@@ -351,7 +366,7 @@ const settings = (() => {
 })()
 
 const build = {
-    defaultUiHue: 275,
+    defaultUiHue: 230,
     defaultUiChroma: 1,
     normalizeUiHue(value) {
         const num = Number(value)
@@ -378,18 +393,15 @@ const build = {
         const c = build.normalizeUiChroma(chroma)
         document.documentElement.style.setProperty("--ui-hue", String(h))
         document.documentElement.style.setProperty("--ui-chroma", String(c))
-        const isDefault = h === build.defaultUiHue && c === build.defaultUiChroma
         for (const prefix of ["", "pause-"]) {
             const hueSlider = document.getElementById(`${prefix}ui-hue-slider`)
             const hueValue = document.getElementById(`${prefix}ui-hue-value`)
             const chromaSlider = document.getElementById(`${prefix}ui-chroma-slider`)
             const chromaValue = document.getElementById(`${prefix}ui-chroma-value`)
-            const resetBtn = document.getElementById(`${prefix}ui-theme-reset`)
             if (hueSlider) hueSlider.value = String(h)
             if (hueValue) hueValue.textContent = String(h)
             if (chromaSlider) chromaSlider.value = String(c)
             if (chromaValue) chromaValue.textContent = String(c)
-            if (resetBtn) resetBtn.hidden = isDefault
         }
         build.syncEditorThemeColors(h, c)
     },
@@ -399,9 +411,9 @@ const build = {
     uiThemeHTML() {
         const h = build.normalizeUiHue(localSettings.uiHue)
         const c = build.normalizeUiChroma(localSettings.uiChroma)
-        const isDefault = h === build.defaultUiHue && c === build.defaultUiChroma
         return `<div class="le-prop"><span class="color-var" title="hue (0–360) for menus, title page, and level editor — double-click slider to reset">uiHue</span><span class="color-symbol">:</span> <input id="pause-ui-hue-slider" class="settings-theme-slider settings-hue-slider" type="range" min="0" max="360" step="1" value="${h}" aria-label="UI hue" oninput="build.previewUiTheme(this.value, null)" onchange="settings.uiHue = Number(this.value)" ondblclick="settings.uiHue = build.defaultUiHue" /><span id="pause-ui-hue-value" class="settings-theme-val">${h}</span><span class="color-symbol">,</span></div>
-                <div class="le-prop"><span class="color-var" title="saturation (0–1.5) for menus, title page, and level editor — 0 is monochrome, double-click slider to reset">uiChroma</span><span class="color-symbol">:</span> <input id="pause-ui-chroma-slider" class="settings-theme-slider settings-chroma-slider" type="range" min="0" max="1.5" step="0.05" value="${c}" aria-label="UI saturation" oninput="build.previewUiTheme(null, this.value)" onchange="settings.uiChroma = Number(this.value)" ondblclick="settings.uiChroma = build.defaultUiChroma" /><span id="pause-ui-chroma-value" class="settings-theme-val">${c}</span><span class="color-symbol">,</span> <button type="button" id="pause-ui-theme-reset" class="le-code-call settings-theme-reset" onclick="settings.resetUiColor(); if (event.detail) this.blur()" title="restore default lavender UI theme"${isDefault ? " hidden" : ""}>reset()</button></div>`
+                <div class="le-prop"><span class="color-var" title="saturation (0–1.5) for menus, title page, and level editor — 0 is monochrome, double-click slider to reset">uiChroma</span><span class="color-symbol">:</span> <input id="pause-ui-chroma-slider" class="settings-theme-slider settings-chroma-slider" type="range" min="0" max="1.5" step="0.05" value="${c}" aria-label="UI saturation" oninput="build.previewUiTheme(null, this.value)" onchange="settings.uiChroma = Number(this.value)" ondblclick="settings.uiChroma = build.defaultUiChroma" /><span id="pause-ui-chroma-value" class="settings-theme-val">${c}</span><span class="color-symbol">,</span></div>
+                <div class="le-prop"><button type="button" id="pause-ui-theme-reset" class="le-code-call" onclick="settings.uiReset(); if (event.detail) this.blur()" title="restore default UI theme">uiReset()</button><span class="color-symbol">,</span></div>`
     },
     setSettingToggle(id, isOn) { //a setting's true/false button, on the title page and in the pause menu, the pause menu's id starts with "pause-"
         for (const el of [document.getElementById(id), document.getElementById(`pause-${id}`)]) {
@@ -616,7 +628,7 @@ ${b.guns[b.inventory[i]].descriptionFunction()}</div> </div>`
     <button type="button" data-pause-sort="PAUSE" class="experiment-sort-btn" data-help="pause"><span class="color-paused">PAUSE</span></button>
     <button type="button" data-pause-sort="guntech" class="experiment-sort-btn">${powerUps.orb.gunTech()}</button>
     <button type="button" data-pause-sort="fieldtech" class="experiment-sort-btn">${powerUps.orb.fieldTech()}</button>
-    <input type="search" id="pause-sort-input" placeholder="find" spellcheck="false" autocomplete="off" />
+    <input type="search" id="pause-sort-input" placeholder="search" spellcheck="false" autocomplete="off" />
 </div>`
         const canEject = (tech.isPauseEjectTech || simulation.testing) && !simulation.isChoosing && m.immuneCycle < m.cycle
         for (const { entry, index } of build.pauseTechCards()) {
@@ -1402,7 +1414,7 @@ window.addEventListener("keydown", function (event) {
                     } else {
                         const key = label => `<strong class="key-input-train">${label}</strong>`;
                         const testingKey = input.key.testing.replace('Key', '').replace('Digit', '');
-                        const rows = [
+                        const singles = [ //one key each, fills the left column then the right
                             [key(testingKey), "<strong>toggle testing</strong>"],
                             [key("R"), "teleport to mouse"],
                             [key("F"), "cycle field"],
@@ -1413,13 +1425,18 @@ window.addEventListener("keydown", function (event) {
                             [key("Y"), "experiment menu"],
                             [key("U"), "next level"],
                             [key("J"), "clear mobs"],
-                            [`${key("–")}<span class="key-sep">/</span>${key("+")}`, "zoom out / in"],
                             [key("9"), "level warp"],
-                            [`${key("1")}<span class="key-sep">-</span>${key("8")}`, "spawn things"],
-                            [`${key("⇧")}<span class="key-sep"></span>${key("X")}`, "restart"],
                         ];
+                        const combos = [ //more than one key, listed below the columns
+                            [`${key("–")}<span class="key-sep">/</span>${key("+")}`, "zoom out / in, scroll"],
+                            [`${key("1")}<span class="key-sep">-</span>${key("8")}`, "spawn things"],
+                            [`${key("shift")}<span class="key-sep"></span>${key("X")}`, "restart"],
+                        ];
+                        const cells = ([keys, label]) => `<td class="key-input-pause">${keys}</td><td class="key-used">${label}</td>`;
+                        const table = rows => `<table class="pause-table">${rows.map(row => `<tr>${row.map(cells).join("")}</tr>`).join("")}</table>`;
+                        const half = Math.ceil(singles.length / 2);
                         simulation.inGameConsole(
-                            `<table class="pause-table">${rows.map(([keys, label]) => `<tr><td class="key-input-pause">${keys}</td><td class="key-used">${label}</td></tr>`).join("")}</table>`,
+                            table(singles.slice(0, half).map((single, i) => [single, singles[half + i]].filter(Boolean))) + table(combos.map(combo => [combo])),
                             Infinity
                         );
                     }
@@ -1603,11 +1620,11 @@ document.addEventListener('visibilitychange', () => {
 const mouseMove = {
     active(e) { },//this controls how the mouse is updated in the mousemove event based on 1 of the 4 methods below
     default(e) {
-        simulation.mouse.x = e.clientX;
+        simulation.mouse.x = simulation.isScreenMirrored ? window.innerWidth - e.clientX : e.clientX;
         simulation.mouse.y = e.clientY;
     },
     pointerLocked(e) {
-        simulation.mouse.x += e.movementX;
+        simulation.mouse.x += simulation.isScreenMirrored ? -e.movementX : e.movementX;
         simulation.mouse.y += e.movementY;
         //keep mouse inside canvas
         if (simulation.mouse.x < 0) simulation.mouse.x = 0
@@ -1616,11 +1633,11 @@ const mouseMove = {
         if (simulation.mouse.y > canvas.height) simulation.mouse.y = canvas.height
     },
     inverted(e) {
-        simulation.mouse.x = e.clientX;
+        simulation.mouse.x = simulation.isScreenMirrored ? window.innerWidth - e.clientX : e.clientX;
         simulation.mouse.y = window.innerHeight - e.clientY;
     },
     invertedPointerLocked(e) {
-        simulation.mouse.x += e.movementX;
+        simulation.mouse.x += simulation.isScreenMirrored ? -e.movementX : e.movementX;
         simulation.mouse.y -= e.movementY;
         //keep mouse inside canvas
         if (simulation.mouse.x < 0) simulation.mouse.x = 0
@@ -1745,12 +1762,16 @@ document.body.addEventListener("mouseleave", (e) => { //prevents mouse getting s
 });
 
 document.body.addEventListener("wheel", (e) => {
-    if (!simulation.paused && !e.target.closest?.("#seed-inspector")) {
-        if (e.deltaY > 0) {
-            simulation.nextGun();
-        } else {
-            simulation.previousGun();
-        }
+    if (simulation.paused || simulation.isChoosing || build.isExperimentSelection || simulation.onTitlePage) return;
+    if (e.target.closest?.("#seed-inspector")) return;
+    if (simulation.testing) {
+        if (e.deltaY === 0 || (levelEditor.isActive && !levelEditor.isFullTest)) return;
+        simulation.removeEphemera("zoom", true);
+        simulation.setZoom(Math.min(30000, Math.max(200, simulation.zoomScale * (e.deltaY > 0 ? 1.05 : 1 / 1.05))));
+    } else if (e.deltaY > 0) {
+        simulation.nextGun();
+    } else if (e.deltaY < 0) {
+        simulation.previousGun();
     }
 }, {
     passive: true
@@ -2213,7 +2234,10 @@ const levelPoolMenu = {
             if (details.open && level.isTrainingMenuOpen()) level.closeTrainingMenu()
             if (levelPoolMenu.isOpen()) levelPoolMenu.close()
             if (seedRng.isInspectorOpen()) seedRng.closeInspector()
-            if (details.id === "settings-details" && details.open) seedRng.updateSeedButton()
+            if (details.id === "settings-details" && details.open) {
+                seedRng.updateSeedButton()
+                consoleMirror.renderSplashLog()
+            }
         })
     }
     const seedInputEl = document.getElementById("seed-input")
@@ -2224,6 +2248,8 @@ const levelPoolMenu = {
             if (event.key === "Enter" || event.key === "Escape") seedInputEl.blur()
         })
     }
+    pauseConsole.setup("splash-console-input")
+    consoleMirror.renderSplashLog()
     menu.addEventListener("click", (event) => {
         if (event.target.closest("[data-close]")) return levelPoolMenu.close()
         const chip = event.target.closest("[data-level]")
